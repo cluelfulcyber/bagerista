@@ -1,0 +1,24 @@
+{#- Category ruler (design §6.9): each class as a range on a log scale of weight.
+    Expects `ruler: Vec<routes::public::RulerRow>`. Used on the home page and,
+    as the category navigation, on the catalogue. -#}
+<ol class="ruler">
+  {%- for row in ruler %}
+  <li class="ruler__row{% if row.current %} ruler__row--current{% endif %}">
+    <img class="ruler__ill" src="{{ row.class.svg_path() }}" alt="" width="{{ row.class.svg_size().0 }}" height="{{ row.class.svg_size().1 }}">
+    <h3 class="ruler__name"><a class="ruler__link" href="/katalog?kategoria={{ row.stats.slug }}"{% if row.selected %} aria-current="true"{% endif %}>{{ row.stats.name }}</a></h3>
+    <div class="ruler__track" aria-hidden="true"><span class="ruler__range" style="{{ row.css_vars() }}"></span></div>
+    <p class="ruler__meta"><b>{{ row.weight_range() }}</b><br>{{ row.count_text() }}, от <data value="{{ row.min_price() }}" data-net>{{ crate::format::money(row.min_price()) }}</data></p>
+  </li>
+  {%- endfor %}
+</ol>
+<div class="ruler__axis" aria-hidden="true">
+  <div class="ruler__ticks">
+    <span class="ruler__tick" style="--at:0">1 000</span>
+    <span class="ruler__tick" style="--at:.2">2 000</span>
+    <span class="ruler__tick" style="--at:.464">5 000</span>
+    <span class="ruler__tick" style="--at:.664">10 000</span>
+    <span class="ruler__tick" style="--at:.864">20 000</span>
+    <span class="ruler__tick" style="--at:1">32 000</span>
+  </div>
+  <span class="ruler__title">работно тегло, кг (логаритмична скала)</span>
+</div>

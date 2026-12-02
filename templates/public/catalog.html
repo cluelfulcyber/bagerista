@@ -1,0 +1,89 @@
+{#- Catalogue (design §6.9, §6.22, §6.23; mockup components.html „Каталог“).
+    Struct: routes::catalog::CatalogPage.
+    Without JavaScript the filters are a normal GET form („Покажи машините“).
+    With htmx every change reloads only #catalog-results, the count and the
+    ruler, and the server sends the matching address (HX-Push-Url). -#}
+{% extends "base.html" %}
+
+{% block content %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="Пътека">
+    <ol class="crumbs__list">
+      <li class="crumbs__item"><a href="/">Начало</a></li>
+      <li class="crumbs__item"><span aria-current="page">Каталог</span></li>
+    </ol>
+  </nav>
+  <div class="section-head section-head--split pagehead">
+    <h1>Каталог на машините</h1>
+    <p class="section-head__text">{{ self.lede() }}</p>
+  </div>
+</div>
+
+<section class="catalog-classes" aria-labelledby="classes-title">
+  <div class="wrap">
+    <h2 class="catalog-classes__title" id="classes-title">Класове по тегло</h2>
+    <div id="catalog-ruler">{% include "partials/category_ruler.html" %}</div>
+  </div>
+</section>
+
+<section class="section section--rule catalog-zone" id="catalog-top" aria-labelledby="results-title">
+  <div class="wrap">
+    <h2 class="visually-hidden" id="results-title">Машини</h2>
+    {#- One form holds the filters and the sort select, so a change anywhere
+        sends all of them. #}
+    <form class="catalog" action="/katalog" method="get"
+          hx-get="/katalog" hx-trigger="change, submit" hx-target="#catalog-results" hx-sync="this:replace">
+      <details class="filters" open data-filters>
+        <summary class="filters__sum">Филтри</summary>
+        <div class="filters__body">
+          <fieldset class="fieldset"><legend class="fieldset__legend">Клас</legend>
+            {%- for class in classes %}
+            <label class="filters__opt"><input type="radio" name="kategoria" value="{{ class.slug }}"{% if class.checked %} checked{% endif %}> {{ class.name }} <span class="count">{{ class.count }}</span></label>
+            {%- endfor %}
+          </fieldset>
+          <div class="field">
+            <label class="field__label" for="f-max_teglo">Тегло до, кг</label>
+            <input class="input input--num" id="f-max_teglo" name="max_teglo" type="number" inputmode="numeric" min="0" step="100" value="{{ Self::number_value(query.max_teglo) }}" aria-describedby="f-max_teglo-hint">
+            <p class="field__hint" id="f-max_teglo-hint">Например 3500, ако ще я возите сами на ремарке.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-min_dalbochina">Копае поне до</label>
+            <select class="select" id="f-min_dalbochina" name="min_dalbochina">
+              {%- for option in depths %}
+              <option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>
+              {%- endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-max_cena">Цена на ден до, €</label>
+            <input class="input input--num" id="f-max_cena" name="max_cena" type="number" inputmode="numeric" min="0" step="1" value="{{ Self::number_value(query.max_cena) }}" aria-describedby="f-max_cena-hint">
+            <p class="field__hint" id="f-max_cena-hint">Без ДДС.</p>
+          </div>
+          <button class="btn btn--block" type="submit">Покажи машините</button>
+        </div>
+      </details>
+
+      <div class="catalog__main">
+        <div class="catalog__bar">
+          <p class="catalog__found" id="catalog-found" role="status">{% include "partials/catalog_found.html" %}</p>
+          <div class="field catalog__sort">
+            <label class="visually-hidden" for="f-sort">Подреди</label>
+            <select class="select" id="f-sort" name="sort">
+              {%- for option in sorts %}
+              <option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>
+              {%- endfor %}
+            </select>
+          </div>
+        </div>
+        <div id="catalog-results" class="catalog__results">
+{% include "partials/catalog_results.html" %}
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/catalog.js" defer></script>
+{% endblock %}

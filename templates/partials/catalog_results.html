@@ -1,0 +1,13 @@
+{#- The catalogue results under the filter bar: class note, cards (or the empty
+    state) and page links. Expects `results: routes::catalog::CatalogResults`.
+    htmx replaces the inside of #catalog-results with this partial. -#}
+{%- if let Some(category) = results.category %}
+<p class="catalog__class"><b>{{ category.name }}.</b> {{ category.description }}</p>
+{%- endif %}
+{%- let cards = results.cards %}
+{% include "partials/machine_grid.html" %}
+{%- let pager = results.pager %}
+{#- Page links load through htmx too (hx-boost), but stay normal links. #}
+<div class="catalog__pages" hx-boost="true" hx-target="#catalog-results" hx-swap="innerHTML show:#catalog-top:top">
+{% include "partials/pagination.html" %}
+</div>

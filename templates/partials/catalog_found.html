@@ -1,0 +1,4 @@
+{#- „Намерихме 3 машини.“ and, when filtered, a link that clears the filters.
+    Expects `results: routes::catalog::CatalogResults`. -#}
+{#- With no results the empty state already has the same link. -#}
+{{ results.found_text() }}{% if results.filtered && results.total > 0 %} <a class="catalog__clear" href="/katalog">Изчисти филтрите</a>{% endif %}

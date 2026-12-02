@@ -1,0 +1,9 @@
+{#- htmx answer of /katalog (struct routes::catalog::CatalogFragment).
+    The first part goes into #catalog-results (the form's hx-target). The two
+    elements marked hx-swap-oob replace the inside of the elements with the
+    same id elsewhere on the page: the count (a live region, so a screen
+    reader announces it) and the category ruler (its yellow bar follows the
+    chosen class). -#}
+{% include "partials/catalog_results.html" %}
+<p id="catalog-found" hx-swap-oob="innerHTML">{% include "partials/catalog_found.html" %}</p>
+<div id="catalog-ruler" hx-swap-oob="innerHTML">{% include "partials/category_ruler.html" %}</div>
