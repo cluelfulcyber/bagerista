@@ -1,0 +1,71 @@
+{#- A simplified site plan of the depot, drawn like the rest of the site:
+    ink outlines, plaster buildings, our plot in the one yellow, the gate
+    dimensioned like on a drawing. Hand-made SVG: no map tiles, no requests
+    to other servers. North is up; the plan is not to scale. -#}
+<svg class="sitemap" viewBox="170 0 620 500" role="img" aria-labelledby="sitemap-title sitemap-desc">
+  <title id="sitemap-title">Схема на подхода към склада</title>
+  <desc id="sitemap-desc">Складът е на бул. „Кукленско шосе“ 17, от източната страна на булеварда, веднага след напречната улица в посока Куклен. Входът е от напречната улица, порталът е широк 6 метра.</desc>
+  <defs>
+    <marker id="sitemap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 Z" fill="#25221E"/>
+    </marker>
+  </defs>
+  <rect x="170" y="0" width="620" height="500" fill="#DCD8D0"/>
+
+  {#- Buildings around (plaster, thin ink outline) #}
+  <g fill="#EFECE6" stroke="#25221E" stroke-width="1.5">
+    <rect x="182" y="30" width="60" height="60"/>
+    <rect x="190" y="115" width="70" height="55"/>
+    <rect x="370" y="25" width="110" height="70"/>
+    <rect x="520" y="20" width="110" height="120"/>
+    <rect x="410" y="115" width="80" height="55"/>
+    <rect x="185" y="236" width="120" height="90"/>
+    <rect x="330" y="300" width="60" height="40"/>
+    <rect x="215" y="418" width="130" height="55"/>
+    <rect x="600" y="445" width="150" height="40"/>
+    <rect x="765" y="250" width="40" height="150"/>
+  </g>
+
+  {#- Roads: a wide ink line under a slightly narrower light line, so the
+      crossings have no edge lines through them. #}
+  <g stroke="#25221E" stroke-linecap="butt">
+    <line x1="250" y1="-10" x2="578" y2="520" stroke-width="48"/>
+    <line x1="160" y1="202" x2="810" y2="202" stroke-width="24"/>
+    <line x1="160" y1="394" x2="492" y2="380" stroke-width="22"/>
+  </g>
+  <g stroke="#FBFAF7" stroke-linecap="butt">
+    <line x1="250" y1="-14" x2="580" y2="524" stroke-width="44"/>
+    <line x1="156" y1="202" x2="814" y2="202" stroke-width="20"/>
+    <line x1="156" y1="394" x2="492" y2="380" stroke-width="18"/>
+  </g>
+
+  {#- Our plot: yellow, fenced, with a 6 m gate on the north side #}
+  <path d="M444 232 L740 232 L740 420 L560 420 Z" fill="#F0B323"/>
+  <path d="M580 232 L444 232 L560 420 L740 420 L740 232 L640 232" fill="none" stroke="#25221E" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="575" y="227" width="10" height="10" fill="#25221E"/>
+  <rect x="635" y="227" width="10" height="10" fill="#25221E"/>
+  <rect x="664" y="344" width="64" height="66" fill="#EFECE6" stroke="#25221E" stroke-width="2"/>
+  <text class="sitemap__small" x="696" y="383" text-anchor="middle">офис</text>
+
+  {#- Gate dimension (ISO style: extension lines, arrows, value) #}
+  <g stroke="#25221E" stroke-width="1.25" fill="none">
+    <line x1="580" y1="238" x2="580" y2="262"/>
+    <line x1="640" y1="238" x2="640" y2="262"/>
+    <line x1="582" y1="256" x2="638" y2="256" marker-start="url(#sitemap-arrow)" marker-end="url(#sitemap-arrow)"/>
+  </g>
+  <text class="sitemap__dim" x="610" y="251" text-anchor="middle">6,00 м</text>
+  <text class="sitemap__small" x="610" y="279" text-anchor="middle">вход</text>
+
+  <text class="sitemap__name" x="512" y="314">Багериста</text>
+  <text class="sitemap__small" x="512" y="338">склад и офис, № 17</text>
+
+  {#- Street name along the boulevard #}
+  <text class="sitemap__label" x="0" y="0" text-anchor="middle" dominant-baseline="central" transform="translate(315 95) rotate(58.2)">бул. „Кукленско шосе“</text>
+
+  {#- North arrow #}
+  <g transform="translate(735 80)">
+    <circle r="24" fill="#EFECE6" stroke="#25221E" stroke-width="2"/>
+    <path d="M0 -18 L9 12 L0 5 L-9 12 Z" fill="#25221E"/>
+    <text class="sitemap__small" x="0" y="-32" text-anchor="middle">С</text>
+  </g>
+</svg>

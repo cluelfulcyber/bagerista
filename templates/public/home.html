@@ -85,27 +85,7 @@
         <h2 id="ruler-title">Пет класа машини, подредени по тегло</h2>
         <p class="section-head__text">Класовете се застъпват: тежкият мини багер и лекият мидибагер копаят почти еднакво дълбоко. Изберете по входа на обекта и по дълбочината, теглото идва след това.</p>
       </div>
-      <ol class="ruler">
-        {%- for row in ruler %}
-        <li class="ruler__row{% if row.current %} ruler__row--current{% endif %}">
-          <img class="ruler__ill" src="{{ row.class.svg_path() }}" alt="" width="{{ row.class.svg_size().0 }}" height="{{ row.class.svg_size().1 }}">
-          <h3 class="ruler__name"><a class="ruler__link" href="/katalog?kategoria={{ row.stats.slug }}">{{ row.stats.name }}</a></h3>
-          <div class="ruler__track" aria-hidden="true"><span class="ruler__range" style="{{ row.css_vars() }}"></span></div>
-          <p class="ruler__meta"><b>{{ row.weight_range() }}</b><br>{{ row.count_text() }}, от <data value="{{ row.min_price() }}" data-net>{{ crate::format::money(row.min_price()) }}</data></p>
-        </li>
-        {%- endfor %}
-      </ol>
-      <div class="ruler__axis" aria-hidden="true">
-        <div class="ruler__ticks">
-          <span class="ruler__tick" style="--at:0">1 000</span>
-          <span class="ruler__tick" style="--at:.2">2 000</span>
-          <span class="ruler__tick" style="--at:.464">5 000</span>
-          <span class="ruler__tick" style="--at:.664">10 000</span>
-          <span class="ruler__tick" style="--at:.864">20 000</span>
-          <span class="ruler__tick" style="--at:1">32 000</span>
-        </div>
-        <span class="ruler__title">работно тегло, кг (логаритмична скала)</span>
-      </div>
+      {% include "partials/category_ruler.html" %}
     </div>
   </section>
 
@@ -117,11 +97,7 @@
         <p class="section-head__text">Човекът вляво е висок 1,80&nbsp;м. Така виждате колко място ще заеме машината в двора ви, без да четете таблици.</p>
       </div>
       <figure class="fig">
-        <div class="lineup">
-          {%- for item in lineup %}
-          <div class="lineup__item"><img class="lineup__ill" style="--w:{{ item.width }}" src="{{ item.src }}" alt="{{ item.alt }}" width="{{ item.width }}" height="{{ item.height }}"><p class="lineup__cap"><b>{{ item.name }}</b>{{ item.caption }}</p></div>
-          {%- endfor %}
-        </div>
+        {% include "partials/lineup.html" %}
         <figcaption class="fig__cap"><span class="fig__no">Фиг. 2.</span> Най-голямата машина от всеки клас, начертана в един мащаб: 1 единица в чертежа е 10&nbsp;мм. Багер-товарачът е в транспортно положение.</figcaption>
       </figure>
     </div>

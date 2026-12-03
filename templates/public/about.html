@@ -1,0 +1,92 @@
+{#- „За нас“: the company story, the fleet in one scale, why us.
+    Struct: routes::public::AboutPage. Numbers come from the database. -#}
+{% extends "base.html" %}
+
+{% block content %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="Пътека">
+    <ol class="crumbs__list">
+      <li class="crumbs__item"><a href="/">Начало</a></li>
+      <li class="crumbs__item"><span aria-current="page">За нас</span></li>
+    </ol>
+  </nav>
+  <div class="section-head pagehead">
+    <h1>Багери под наем, подбрани по размер</h1>
+  </div>
+</div>
+
+{#- ================= STORY + FACTS ================= #}
+<section class="about-story" aria-label="Нашата история">
+  <div class="wrap about-story__grid">
+    <div class="prose">
+      <p class="dropcap">Започнахме с един мини багер и едно ремарке в двор в Пловдив. Първите ни клиенти бяха съседи, които правеха основи на гараж или канал за водопровод. Почти всеки разговор започваше с един и същ въпрос: „Ще мине ли през портата?“</p>
+      <p>Днес в склада на бул. „Кукленско шосе“ имаме {{ self.machine_count() }} с работно тегло {{ self.weight_from_to() }}: от мини багер, широк {{ crate::format::meters(*narrowest_mm) }}, който минава през вратата на двора, до верижен багер, който копае до {{ crate::format::meters(*deepest_mm) }}. Докарваме ги сами, с ремарке или платформа, до {{ self.max_km() }} км от Пловдив, и сами ги обслужваме.</p>
+      <p>Затова на сайта всяка машина е начертана в мащаб, до човек с ръст 1,80&nbsp;м, а цената се смята пред вас, ред по ред. Искаме да изберете правилната машина, преди да ни се обадите. Нашата работа е да потвърдим заявката до 2 работни часа и машината да пристигне навреме.</p>
+    </div>
+    <dl class="tblock tblock--2 about-story__facts" aria-label="Паркът в числа">
+      <div class="tblock__cell"><dt class="tblock__k">Машини</dt><dd class="tblock__v tblock__v--lg">{{ fleet.machine_count }}</dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">Класове</dt><dd class="tblock__v tblock__v--lg">{{ class_count }}</dd></div>
+      <div class="tblock__cell tblock__cell--wide"><dt class="tblock__k">Работно тегло</dt><dd class="tblock__v">{{ self.weight_range() }}</dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">Най-тясна машина</dt><dd class="tblock__v">{{ crate::format::meters(*narrowest_mm) }}</dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">Копае най-дълбоко</dt><dd class="tblock__v">{{ crate::format::meters(*deepest_mm) }}</dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">Средна възраст на парка</dt><dd class="tblock__v">{{ self.age_text() }}</dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">Дни под наем за 12 месеца</dt><dd class="tblock__v">{{ crate::format::number(*rented_days) }}</dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">Доставка</dt><dd class="tblock__v">до {{ self.max_km() }} км от Пловдив</dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">Потвърждение на заявка</dt><dd class="tblock__v">до 2 работни часа</dd></div>
+    </dl>
+  </div>
+</section>
+
+{#- ================= SAME-SCALE LINE-UP ================= #}
+<section class="section section--rule" aria-labelledby="lineup-title">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <h2 id="lineup-title">Всички класове в един мащаб</h2>
+      <p class="section-head__text">Пет класа машини, от мини багер до верижен багер. Човекът вляво е висок 1,80&nbsp;м, така че виждате колко място ще заеме всяка машина на обекта.</p>
+    </div>
+    <figure class="fig">
+      {% include "partials/lineup.html" %}
+      <figcaption class="fig__cap"><span class="fig__no">Фиг. 1.</span> Най-голямата машина от всеки клас, начертана в един мащаб: 1 единица в чертежа е 10&nbsp;мм. Багер-товарачът е в транспортно положение.</figcaption>
+    </figure>
+  </div>
+</section>
+
+{#- ================= WHY US ================= #}
+<section class="section section--rule" aria-labelledby="why-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="why-title">Защо при нас</h2>
+    </div>
+    <ul class="notes">
+      <li class="notes__item">
+        <h3 class="notes__title">Размерите преди снимките</h3>
+        <p class="notes__text">За всяка машина виждате тегло, ширина и дълбочина на копаене, начертани в мащаб. Знаете дали минава през портата ви, преди да платите транспорт.</p>
+      </li>
+      <li class="notes__item">
+        <h3 class="notes__title">Цената се вижда веднага</h3>
+        <p class="notes__text">Цените са на сайта, без вход и без запитване. Калкулаторът показва всеки ред: дни, събота и неделя, отстъпка, оператор, транспорт и ДДС. <a href="/ceni">Как се смята цената</a></p>
+      </li>
+      <li class="notes__item">
+        <h3 class="notes__title">Без двойни резервации</h3>
+        <p class="notes__text">Заетите дни се виждат в календара на всяка машина. За един период одобряваме само една заявка, а сайтът проверява това при всяко одобрение.</p>
+      </li>
+      <li class="notes__item">
+        <h3 class="notes__title">Обслужване по моточасове</h3>
+        <p class="notes__text">Следим моточасовете на всяка машина и я обслужваме навреме. При връщане записваме показанието в протокола, така че знаем кога е следващото обслужване.</p>
+      </li>
+      <li class="notes__item">
+        <h3 class="notes__title">С оператор или без</h3>
+        <p class="notes__text">Ако нямате машинист, наемете машината с наш оператор, от {{ crate::format::money(*operator_min_cents) }} на ден. Ако имате, вземете я сами от склада и не плащате транспорт.</p>
+      </li>
+      <li class="notes__item">
+        <h3 class="notes__title">Отговор до 2 работни часа</h3>
+        <p class="notes__text">Статусът на заявката виждате в „Моите заявки“: нова, одобрена, активна, приключена. Когато я одобрим, ви изпращаме оферта за печат.</p>
+      </li>
+    </ul>
+    <div class="cluster prices__cta">
+      <a class="btn btn--lg" href="/katalog">Разгледай машините</a>
+      <a class="btn btn--lg btn--ghost" href="/kontakti">Контакти</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

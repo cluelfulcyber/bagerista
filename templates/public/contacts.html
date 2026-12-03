@@ -1,0 +1,79 @@
+{#- „Контакти“: phone, e-mail, working hours, a site plan of the depot and the
+    company details as a title block. Struct: routes::public::ContactsPage. -#}
+{% extends "base.html" %}
+
+{% block content %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="Пътека">
+    <ol class="crumbs__list">
+      <li class="crumbs__item"><a href="/">Начало</a></li>
+      <li class="crumbs__item"><span aria-current="page">Контакти</span></li>
+    </ol>
+  </nav>
+  <div class="section-head section-head--split pagehead">
+    <h1>Контакти</h1>
+    <p class="section-head__text">Обадете се или ни пишете. Заявка за наем можете да изпратите и направо от страницата на машината: цената и свободните дни са там, без да чакате отговор.</p>
+  </div>
+</div>
+
+<section class="section section--rule contacts" aria-label="Телефон, имейл и работно време">
+  <div class="wrap contacts__grid">
+    <div class="contacts__info">
+      <div class="contacts__item">
+        <h2 class="contacts__k">Телефон</h2>
+        <a class="contacts__phone" href="tel:+35932641280">032 64 12 80</a>
+        <p class="contacts__note">Приемаме и заявки по телефона в работно време.</p>
+      </div>
+      <div class="contacts__item">
+        <h2 class="contacts__k">Имейл</h2>
+        <a class="contacts__mail" href="mailto:naem@bagerista.bg">naem@bagerista.bg</a>
+      </div>
+      <div class="contacts__item">
+        <h2 class="contacts__k" id="hours-title">Работно време</h2>
+        <table class="table table--compact contacts__hours" aria-labelledby="hours-title">
+          <tbody>
+            {%- for row in hours %}
+            <tr{% if row.is_today %} class="contacts__today"{% endif %}>
+              <th scope="row">{{ row.day }}{% if row.is_today %} <span class="contacts__tag">днес</span>{% endif %}</th>
+              <td class="is-num">{% if let Some(h) = row.hours %}{{ h }}{% else %}почивен ден{% endif %}</td>
+            </tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="cluster">
+        <a class="btn btn--lg" href="tel:+35932641280">Обади се</a>
+        <a class="btn btn--lg btn--ghost" href="mailto:naem@bagerista.bg">Пиши ни</a>
+      </div>
+    </div>
+
+    <figure class="fig contacts__map">
+      <div class="contacts__plan">
+        {% include "partials/depot_map.html" %}
+      </div>
+      <figcaption class="fig__cap"><span class="fig__no">Фиг. 1.</span> Склад и офис: Пловдив, бул. „Кукленско шосе“ 17. Булевардът води от центъра на града (горе) към Куклен (долу). Входът за камиони и платформи е от напречната улица. Схемата е опростена, север е нагоре.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section section--rule" aria-labelledby="company-title">
+  <div class="wrap contacts__company">
+    <div class="section-head">
+      <h2 id="company-title">Данни за фирмата</h2>
+      <p class="section-head__text">За фактура и договор. Същите данни стоят в офертата, която получавате след одобрение на заявката.</p>
+    </div>
+    <dl class="tblock contacts__tblock" aria-labelledby="company-title">
+      <div class="tblock__cell tblock__cell--wide"><dt class="tblock__k">Фирма</dt><dd class="tblock__v tblock__v--lg">Багериста ЕООД</dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">ЕИК</dt><dd class="tblock__v num">205 873 114</dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">ДДС номер</dt><dd class="tblock__v num">BG205873114</dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">Седалище, склад и офис</dt><dd class="tblock__v">Пловдив, бул. „Кукленско шосе“ 17</dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">Телефон</dt><dd class="tblock__v"><a href="tel:+35932641280">032 64 12 80</a></dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">Имейл</dt><dd class="tblock__v"><a href="mailto:naem@bagerista.bg">naem@bagerista.bg</a></dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">Работно време</dt><dd class="tblock__v">пн–пт 7:30–18:00, сб 8:00–13:00</dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">Доставка</dt><dd class="tblock__v">до {{ self.max_km() }} км от склада</dd></div>
+      <div class="tblock__cell"><dt class="tblock__k">Цени</dt><dd class="tblock__v">в евро, без ДДС</dd></div>
+    </dl>
+    <p class="small contacts__pickup">Ако вземате машината сами със собствено ремарке или платформа, транспорт не се плаща. Обадете се предварително, за да я подготвим. <a href="/ceni#transport">Цени на транспорта</a></p>
+  </div>
+</section>
+{% endblock %}

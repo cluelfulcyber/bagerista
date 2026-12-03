@@ -1,0 +1,219 @@
+{#- „Цени и условия“ (architecture §4 in plain Bulgarian, design §6.15 rules).
+    Struct: routes::public::PricesPage. Every number is computed by
+    services::pricing or read from the database, never written by hand. -#}
+{% extends "base.html" %}
+
+{% block content %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="Пътека">
+    <ol class="crumbs__list">
+      <li class="crumbs__item"><a href="/">Начало</a></li>
+      <li class="crumbs__item"><span aria-current="page">Цени и условия</span></li>
+    </ol>
+  </nav>
+  <div class="section-head section-head--split pagehead">
+    <h1>Цени и условия</h1>
+    <p class="lede">Цената на наема се смята по девет правила. Тук са всички, с пример. Калкулаторът на всяка машина смята по същия начин, затова сумата в заявката ви е същата, която виждате на екрана.</p>
+  </div>
+</div>
+
+{#- ================= RULES + WORKED EXAMPLE ================= #}
+<section class="section section--rule" aria-labelledby="rules-title">
+  <div class="wrap split">
+    <div>
+      <h2 id="rules-title" class="prices__h">Как се смята цената</h2>
+      <ul class="pricerules">
+        <li class="pricerules__item">
+          <h3 class="pricerules__title">Цена на ден</h3>
+          <p class="pricerules__text">Всяка машина има цена за календарен ден, без ДДС. Броят се и първият, и последният ден: наем от понеделник до неделя е 7 дни.</p>
+        </li>
+        <li class="pricerules__item">
+          <h3 class="pricerules__title">Събота и неделя наполовина</h3>
+          <p class="pricerules__text">В събота и неделя машината и приставките струват {{ self.weekend_percent() }} от цената на ден. В календара на машината тези дни са отбелязани с „½ цена“.</p>
+        </li>
+        <li class="pricerules__item">
+          <h3 class="pricerules__title">Отстъпка за по-дълъг наем</h3>
+          <p class="pricerules__text">Отстъпката зависи от броя на дните и се смята върху машината и приставките. Операторът и транспортът се плащат изцяло.</p>
+          <table class="table table--compact pricerules__table">
+            <caption class="visually-hidden">Отстъпка според броя на дните</caption>
+            <thead><tr><th scope="col">Срок на наема</th><th scope="col" class="is-num">Отстъпка</th></tr></thead>
+            <tbody>
+              {%- for tier in tiers %}
+              <tr><td>{{ tier.label }}</td><td class="is-num">{% if tier.percent == 0 %}няма{% else %}<b>{{ crate::format::percent(*tier.percent) }}</b>{% endif %}</td></tr>
+              {%- endfor %}
+            </tbody>
+          </table>
+        </li>
+        <li class="pricerules__item">
+          <h3 class="pricerules__title">Приставки</h3>
+          <p class="pricerules__text">Хидравличен чук, кофи, свредел и грайфер се плащат на ден заедно с машината. За тях важат същите правила за почивните дни и отстъпката. Цените са в <a href="#prikachni">таблицата с приставките</a>.</p>
+        </li>
+        <li class="pricerules__item">
+          <h3 class="pricerules__title">Оператор</h3>
+          <p class="pricerules__text">Ако нямате машинист, наемете машината с наш оператор: {{ self.operator_text() }}, според машината. Операторът се плаща за всеки ден от наема, без отстъпка и без намаление в събота и неделя.</p>
+        </li>
+        <li class="pricerules__item">
+          <h3 class="pricerules__title">Транспорт</h3>
+          <p class="pricerules__text">Докарваме машината и я прибираме след наема, затова курсовете са два. Машини до {{ self.heavy_limit() }} возим с ремарке: {{ self.light_trip() }} за курс. По-тежките возим с платформа: {{ self.heavy_trip() }} за курс. Разстоянието е от склада до обекта, най-много {{ self.max_km() }} км. Ако вземете машината сами от склада, транспорт не се плаща.</p>
+        </li>
+        <li class="pricerules__item">
+          <h3 class="pricerules__title">ДДС</h3>
+          <p class="pricerules__text">Цените в каталога са без ДДС. Предварителната оферта показва отделно ДДС {{ self.vat_percent() }} и сумата с ДДС. С превключвателя „без ДДС / с ДДС“ в горната лента виждате всички цени с ДДС.</p>
+        </li>
+        <li class="pricerules__item">
+          <h3 class="pricerules__title">Срок на наема</h3>
+          <p class="pricerules__text">От 1 до {{ self.max_days() }} дни. За по-дълъг наем ни се обадете на <a href="tel:+35932641280">032 64 12 80</a> и ще направим индивидуална оферта.</p>
+        </li>
+        <li class="pricerules__item">
+          <h3 class="pricerules__title">Цената в заявката не се променя</h3>
+          <p class="pricerules__text">Когато изпратите заявка, сайтът смята цената отново и я записва в заявката. Ако по-късно променим цените, вашата заявка остава с цената от деня, в който сте я изпратили.</p>
+        </li>
+      </ul>
+    </div>
+
+    {%- if let Some(example) = example %}
+    <aside class="prices__example" aria-labelledby="example-title">
+      <h2 class="prices__h" id="example-title">Пример</h2>
+      <p class="prices__example-text">{{ example.description() }}</p>
+      <div class="slip">
+        <p class="slip__title">Предварителна оферта</p>
+        <p class="slip__period">{{ example.slip.period() }}</p>
+        {%- let slip = example.slip %}
+        {% include "partials/price_breakdown.html" %}
+        <p class="slip__note">{{ example.machine.name }}, {{ crate::format::money(*example.machine.price_per_day_cents) }} на ден{% if let Some(a) = example.attachment %}; {{ a.name|lower }}, {{ crate::format::money(*a.price_per_day_cents) }} на ден{% endif %}; оператор {{ crate::format::money(*example.machine.operator_price_per_day_cents) }} на ден.</p>
+        <div class="slip__actions">
+          <a class="btn btn--ghost btn--block" href="/mashini/{{ example.machine.slug }}#nalichnost">Изчислете цената за вашите дни</a>
+        </div>
+      </div>
+    </aside>
+    {%- endif %}
+  </div>
+</section>
+
+{#- ================= RENTAL LENGTH + TRANSPORT ================= #}
+<section class="section section--rule" aria-labelledby="length-title">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <h2 id="length-title">Колко струва според срока</h2>
+      <p class="section-head__text">{% if let Some(example) = example %}{{ example.machine.name }} за {{ crate::format::money(*example.machine.price_per_day_cents) }} на ден, без оператор, вземате я от склада. {% endif %}Сумите са без ДДС. Колкото по-дълъг е наемът, толкова по-ниска е цената на ден.</p>
+    </div>
+    <div class="prices__tables">
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <thead><tr><th scope="col">Срок</th><th scope="col" class="is-num">Делнични + почивни</th><th scope="col" class="is-num">Отстъпка</th><th scope="col" class="is-num">Общо без ДДС</th><th scope="col" class="is-num">Средно на ден</th></tr></thead>
+          <tbody>
+            {%- for row in durations %}
+            <tr>
+              <td class="table__lead" data-label="Срок"><b>{{ row.label }}</b></td>
+              <td class="is-num" data-label="Делнични + почивни">{{ row.day_split() }}</td>
+              <td class="is-num" data-label="Отстъпка">{{ row.discount_text() }}</td>
+              <td class="is-num" data-label="Общо без ДДС">{{ crate::format::money(*row.b.net_cents) }}</td>
+              <td class="is-num" data-label="Средно на ден"><b>{{ crate::format::money(row.per_day_cents()) }}</b></td>
+            </tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+        <p class="table__caption prices__note">Делничните и почивните дни са преброени за наем от понеделник, а „Събота и неделя“ е наем само за почивните дни.</p>
+      </div>
+      <div class="table-wrap" id="transport">
+        <table class="table table--stack">
+          <thead><tr><th scope="col">До обекта</th><th scope="col" class="is-num">Машина до {{ self.heavy_limit() }}</th><th scope="col" class="is-num">Над {{ self.heavy_limit() }}</th></tr></thead>
+          <tbody>
+            {%- for row in transport %}
+            <tr>
+              <td class="table__lead" data-label="До обекта"><b>{{ row.km }} км</b></td>
+              <td class="is-num" data-label="Машина до {{ self.heavy_limit() }}">{{ crate::format::money(*row.light_cents) }}</td>
+              <td class="is-num" data-label="Над {{ self.heavy_limit() }}">{{ crate::format::money(*row.heavy_cents) }}</td>
+            </tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+        <p class="table__caption prices__note">Двата курса заедно, без ДДС. Разстоянието е от склада в Пловдив до обекта.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{#- ================= PRICE LIST ================= #}
+<section class="section section--rule" id="mashini" aria-labelledby="list-title">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <h2 id="list-title">Цени на всички машини</h2>
+      <p class="section-head__text">Цените са в евро, <span data-vat-label>без ДДС</span>, за един ден. Колоните „от 7 дни“, „от 14 дни“ и „от 30 дни“ показват цената на делничен ден след отстъпката.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="table table--stack">
+        <thead>
+          <tr><th scope="col">Машина</th><th scope="col" class="is-num">Тегло, кг</th><th scope="col" class="is-num">На ден</th><th scope="col" class="is-num">Събота, неделя</th><th scope="col" class="is-num">От 7 дни</th><th scope="col" class="is-num">От 14 дни</th><th scope="col" class="is-num">От 30 дни</th><th scope="col" class="is-num">Оператор на ден</th></tr>
+        </thead>
+        <tbody>
+          {%- for row in rows %}
+          <tr>
+            <td class="table__lead" data-label="Машина"><div class="table__machine">{% let ill = row.machine.illustration %}{% let ill_class = "table__ill" %}{% include "partials/illustration.html" %}<span><span class="table__name"><a href="/mashini/{{ row.machine.slug }}">{{ row.machine.name }}</a></span><span class="table__code">{{ row.machine.class_and_no() }}</span></span></div></td>
+            <td class="is-num" data-label="Тегло, кг">{{ crate::format::number(*row.machine.weight_kg) }}</td>
+            <td class="is-num" data-label="На ден"><b><data value="{{ row.machine.price_per_day_cents }}" data-net>{{ crate::format::money(*row.machine.price_per_day_cents) }}</data></b></td>
+            <td class="is-num" data-label="Събота, неделя"><data value="{{ row.machine.weekend_price_cents() }}" data-net>{{ crate::format::money(row.machine.weekend_price_cents()) }}</data></td>
+            <td class="is-num" data-label="От 7 дни"><data value="{{ row.per_day_for(7) }}" data-net>{{ crate::format::money(row.per_day_for(7)) }}</data></td>
+            <td class="is-num" data-label="От 14 дни"><data value="{{ row.per_day_for(14) }}" data-net>{{ crate::format::money(row.per_day_for(14)) }}</data></td>
+            <td class="is-num" data-label="От 30 дни"><data value="{{ row.per_day_for(30) }}" data-net>{{ crate::format::money(row.per_day_for(30)) }}</data></td>
+            <td class="is-num" data-label="Оператор на ден"><data value="{{ row.machine.operator_price_per_day_cents }}" data-net>{{ crate::format::money(*row.machine.operator_price_per_day_cents) }}</data></td>
+          </tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{#- ================= ATTACHMENTS ================= #}
+<section class="section section--rule" id="prikachni" aria-labelledby="att-title">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <h2 id="att-title">Приставки</h2>
+      <p class="section-head__text">Цена на ден, <span data-vat-label>без ДДС</span>. Коя приставка става за коя машина, виждате на страницата на машината.</p>
+    </div>
+    <ul class="attlist">
+      {%- for a in attachments %}
+      <li class="attlist__item">
+        <img class="attlist__icon" src="/static/img/icons/{{ a.icon() }}.svg" alt="" width="48" height="48">
+        <span class="attlist__body"><span class="attlist__name">{{ a.name }}</span><span class="attlist__text">{{ a.description }}</span></span>
+        <span class="attlist__price"><data value="{{ a.price_per_day_cents }}" data-net>{{ crate::format::money(*a.price_per_day_cents) }}</data><span class="attlist__per">на ден</span></span>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+
+{#- ================= CONDITIONS ================= #}
+<section class="section section--rule" id="usloviya" aria-labelledby="terms-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="terms-title">Условия на наема</h2>
+    </div>
+    <ul class="notes">
+      <li class="notes__item">
+        <h3 class="notes__title">Заявка и потвърждение</h3>
+        <p class="notes__text">Заявката се изпраща от страницата на машината. Нужен е профил. Потвърждаваме до 2 работни часа и ви изпращаме оферта за печат.</p>
+        <span><span class="status status--new">Нова</span> <span class="status status--approved">Одобрена</span></span>
+      </li>
+      <li class="notes__item">
+        <h3 class="notes__title">Отказ</h3>
+        <p class="notes__text">Докато заявката е „Нова“, можете да я откажете сами от „Моите заявки“, без разходи. След одобрението ни се обадете.</p>
+        <span><span class="status status--cancelled">Отказана от клиента</span></span>
+      </li>
+      <li class="notes__item">
+        <h3 class="notes__title">Плащане</h3>
+        <p class="notes__text">При доставка на машината, в брой или по банков път. Сумата е тази от офертата.</p>
+      </li>
+      <li class="notes__item">
+        <h3 class="notes__title">Предаване и връщане</h3>
+        <p class="notes__text">Машината се приема и предава с протокол, в който се записват моточасовете. Горивото се връща пълно.</p>
+      </li>
+    </ul>
+    <div class="cluster prices__cta">
+      <a class="btn btn--lg" href="/katalog">Избери багер</a>
+      <a class="btn btn--lg btn--ghost" href="/pomoshtnik">Кой багер ми трябва?</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

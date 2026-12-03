@@ -1,0 +1,8 @@
+{#- Same-scale line-up (design §6.10): the person and every class on one ground
+    line. Expects `lineup: Vec<routes::public::LineupItem>`. Used on the home
+    page and on „За нас“; the caller writes the <figcaption>. -#}
+<div class="lineup">
+  {%- for item in lineup %}
+  <div class="lineup__item"><img class="lineup__ill" style="--w:{{ item.width }}" src="{{ item.src }}" alt="{{ item.alt }}" width="{{ item.width }}" height="{{ item.height }}"><p class="lineup__cap"><b>{{ item.name }}</b>{{ item.caption }}</p></div>
+  {%- endfor %}
+</div>
