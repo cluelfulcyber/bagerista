@@ -1,0 +1,56 @@
+{#- Front view of the machine between two gate posts (design §6.17).
+    Expects `front: services::drawing::FrontView`. The machine is the midi front
+    drawing (196 × 255 units) scaled to the real width and height; its strokes
+    keep their width (vector-effect), so the scaling does not distort them. -#}
+<svg viewBox="{{ front.view_box }}" role="img" aria-labelledby="front-svg-t front-svg-d">
+<title id="front-svg-t">{{ front.title }}</title>
+<desc id="front-svg-d">{{ front.desc }}</desc>
+<defs>
+<marker id="front-arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="{{ front.marker }}" markerHeight="{{ front.marker }}" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+<path d="M0 2 L10 5 L0 8 Z" fill="currentColor" stroke="none"/>
+</marker>
+</defs>
+<rect class="soil-top" fill="#7A5E48" x="{{ front.soil.x }}" y="{{ front.soil.y }}" width="{{ front.soil.w }}" height="{{ front.soil.h }}"/>
+<rect class="soil-clay" fill="#A88660" x="{{ front.clay.x }}" y="{{ front.clay.y }}" width="{{ front.clay.w }}" height="{{ front.clay.h }}"/>
+<path class="ground" d="{{ front.ground }}"/>
+<g class="gate">
+{%- for p in front.posts %}
+<rect class="post" x="{{ p.x }}" y="{{ p.y }}" width="{{ p.w }}" height="{{ p.h }}"/>
+{%- endfor %}
+{%- for p in front.caps %}
+<rect class="post-cap" x="{{ p.x }}" y="{{ p.y }}" width="{{ p.w }}" height="{{ p.h }}"/>
+{%- endfor %}
+</g>
+<g class="front-machine" transform="{{ front.machine_transform }}">
+{%- if front.wheels %}
+<rect class="iron" fill="#57514A" x="-98" y="-58" width="40" height="58" rx="14"/>
+<rect class="iron" fill="#57514A" x="58" y="-58" width="40" height="58" rx="14"/>
+{%- else %}
+<rect class="iron" fill="#57514A" x="-98" y="-54" width="40" height="54" rx="6"/>
+<rect class="iron" fill="#57514A" x="58" y="-54" width="40" height="54" rx="6"/>
+{%- endif %}
+<rect class="steel" fill="#D8D4CC" x="-58" y="-46" width="116" height="24"/>
+<rect class="iron" fill="#57514A" x="-60" y="-74" width="120" height="10"/>
+<path class="paint" fill="#F0B323" d="M-92 -128 L92 -128 L92 -74 L-92 -74 Z"/>
+<path class="paint" fill="#F0B323" d="M-92 -248 L-92 -128 L-8 -128 L-8 -248 Z"/>
+<path class="glass" fill="#B4BDB9" d="M-82 -236 L-18 -236 L-18 -140 L-82 -140 Z"/>
+<path class="thin" stroke-width="1" d="M-50 -236 L-50 -140"/>
+<rect class="iron" fill="#57514A" x="-96" y="-255" width="92" height="7" rx="3"/>
+{%- if front.blade %}
+<path class="paint" fill="#F0B323" d="M-98 -44 L98 -44 L98 -4 L-98 -4 Z"/>
+<path class="thin" stroke-width="1" d="M-94 -32 L94 -32"/>
+{%- endif %}
+{%- if front.loader %}
+<path class="iron" fill="#57514A" d="M-98 -66 L98 -66 L98 -8 Q98 -2 92 -2 L-92 -2 Q-98 -2 -98 -8 Z"/>
+<path class="thin" stroke-width="1" d="M-94 -54 L94 -54"/>
+{%- else %}
+<path class="paint" fill="#F0B323" d="M14 -244 L38 -244 L42 -128 L42 -58 L10 -58 L10 -128 Z"/>
+<path class="thin" stroke-width="1" d="M26 -238 L26 -64"/>
+<line class="rod" x1="26" y1="-150" x2="26" y2="-92" stroke="#8E877C" stroke-width="5"/>
+<path class="iron" fill="#57514A" d="M-2 -62 L54 -62 L54 -22 Q54 -10 42 -10 L10 -10 Q-2 -10 -2 -22 Z"/>
+<path class="thin" stroke-width="1" d="M6 -10 L6 -3 M19 -10 L19 -3 M33 -10 L33 -3 M46 -10 L46 -3"/>
+{%- endif %}
+</g>
+{%- let arrow = "front-arr" %}{% let dim_class = "" %}{% let dim = front.gate_dim %}{% include "partials/drawing_dim.html" %}
+{%- let dim_class = " dim--on-soil" %}{% let dim = front.width_dim %}{% include "partials/drawing_dim.html" %}
+</svg>

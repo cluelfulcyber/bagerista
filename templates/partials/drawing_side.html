@@ -1,0 +1,63 @@
+{#- Side view of a machine with its dimensions (design §6.11, §8.4).
+    Expects `side: services::drawing::SideView`; every number is computed from
+    the machine's row in the database (1 unit = 10 мм, ground at y = 0). -#}
+<svg viewBox="{{ side.view_box }}" role="img" aria-labelledby="side-svg-t side-svg-d">
+<title id="side-svg-t">{{ side.title }}</title>
+<desc id="side-svg-d">{{ side.desc }}</desc>
+<defs>
+<marker id="side-arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="{{ side.marker }}" markerHeight="{{ side.marker }}" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+<path d="M0 2 L10 5 L0 8 Z" fill="currentColor" stroke="none"/>
+</marker>
+</defs>
+<g class="soil" aria-hidden="true">
+<rect class="soil-top" fill="#7A5E48" x="0" y="0" width="{{ side.soil_w }}" height="30"/>
+<rect class="soil-clay" fill="#A88660" x="0" y="30" width="{{ side.soil_w }}" height="190"/>
+<rect class="soil-gravel" fill="#BDB3A1" x="0" y="220" width="{{ side.soil_w }}" height="{{ side.gravel_h }}"/>
+{%- for c in side.stones %}
+<circle class="stone" fill="#9F937F" cx="{{ c.cx }}" cy="{{ c.cy }}" r="{{ c.r }}"/>
+{%- endfor %}
+<rect class="pit" fill="#CFC9BE" x="{{ side.pit.x }}" y="{{ side.pit.y }}" width="{{ side.pit.w }}" height="{{ side.pit.h }}"/>
+</g>
+<path class="ground" d="{{ side.ground }}"/>
+{%- let arrow = "side-arr" %}{% let dim_class = "" %}{% let dim = side.person_dim %}{% include "partials/drawing_dim.html" %}
+<g class="person" transform="{{ side.person_transform }}">
+<path class="paint" fill="#F0B323" d="M-13 -164 Q-12 -180 0 -180 Q12 -180 13 -164 Z"/>
+<path class="thin" stroke-width="1.5" d="M-16 -164 L16 -164"/>
+<circle class="skin" fill="#EFECE6" cx="0" cy="-152" r="11"/>
+<path class="plaster" fill="#EFECE6" d="M-14 -138 L14 -138 Q22 -138 22 -128 L23 -78 L15 -78 L14 -100 L12 -78 L12 0 L2 0 L1 -66 L-1 -66 L-2 0 L-12 0 L-12 -78 L-14 -100 L-15 -78 L-23 -78 L-22 -128 Q-22 -138 -14 -138 Z"/>
+<path class="thin" stroke-width="1" d="M-21 -112 L21 -112 M-21 -104 L21 -104"/>
+</g>
+<g class="phantom" aria-hidden="true">
+{%- for part in side.phantom %}
+<g data-part="{{ part.name }}" transform="{{ part.transform }}"><path d="{{ part.d }}"/>{% for c in part.pins %}<circle cx="{{ c.cx }}" cy="{{ c.cy }}" r="{{ c.r }}"/>{% endfor %}</g>
+{%- endfor %}
+</g>
+<g class="exc-body" transform="{{ side.body_transform }}">
+{%- match side.class %}
+{%- when crate::models::Illustration::Mini %}{% include "partials/drawing/body_mini.html" %}
+{%- when crate::models::Illustration::Midi %}{% include "partials/drawing/body_midi.html" %}
+{%- when crate::models::Illustration::Crawler %}{% include "partials/drawing/body_crawler.html" %}
+{%- when crate::models::Illustration::Wheeled %}{% include "partials/drawing/body_wheeled.html" %}
+{%- when crate::models::Illustration::Backhoe %}{% include "partials/drawing/body_backhoe.html" %}
+{%- endmatch %}
+</g>
+{%- if let Some(arm) = side.arm %}
+<g>
+{%- let cyl = arm.cyl_boom %}{% include "partials/drawing_cyl.html" %}
+{%- let part = arm.boom %}{% include "partials/drawing_part.html" %}
+{%- let cyl = arm.cyl_stick %}{% include "partials/drawing_cyl.html" %}
+{%- let part = arm.stick %}{% include "partials/drawing_part.html" %}
+{%- let part = arm.bucket %}{% include "partials/drawing_part.html" %}
+{%- let cyl = arm.cyl_bucket %}{% include "partials/drawing_cyl.html" %}
+</g>
+{%- endif %}
+{%- let dim = side.height_dim %}{% include "partials/drawing_dim.html" %}
+<g class="dim dim--max" aria-hidden="true">
+<path class="ext" d="{{ side.depth_ext }}"/>
+<path class="dimline" d="{{ side.depth_line }}" marker-start="url(#side-arr)" marker-end="url(#side-arr)"/>
+<path class="leader" d="{{ side.leader }}"/>
+<circle class="leader-dot" cx="{{ side.leader_dot.cx }}" cy="{{ side.leader_dot.cy }}" r="{{ side.leader_dot.r }}"/>
+</g>
+<text class="numeral" transform="{{ side.numeral_transform }}" aria-hidden="true">{{ side.numeral }}<tspan class="numeral-unit" dx="10">м</tspan></text>
+<text class="numeral-label" transform="{{ side.numeral_label_transform }}" aria-hidden="true">копае до</text>
+</svg>

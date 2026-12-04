@@ -1,0 +1,15 @@
+{#- One part of the drawn arm (boom, stick, bucket): the shape, a thin detail
+    line and steel pins. Expects `part: services::drawing::PartView`. -#}
+<g data-part="{{ part.name }}" transform="{{ part.transform }}">
+{%- if part.name == "bucket" %}
+<path class="iron" fill="#57514A" d="{{ part.d }}"/>
+{%- else %}
+<path class="paint" fill="#F0B323" d="{{ part.d }}"/>
+{%- endif %}
+{%- if !part.detail.is_empty() %}
+<path class="thin" stroke-width="1" d="{{ part.detail }}"/>
+{%- endif %}
+{%- for c in part.pins %}
+<circle class="steel" fill="#D8D4CC" cx="{{ c.cx }}" cy="{{ c.cy }}" r="{{ c.r }}"/>
+{%- endfor %}
+</g>

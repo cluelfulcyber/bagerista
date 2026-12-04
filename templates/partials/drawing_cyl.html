@@ -1,0 +1,8 @@
+{#- A hydraulic cylinder of the drawn arm. Expects `cyl: services::drawing::CylView`. -#}
+<g data-part="{{ cyl.name }}" class="cyl">
+<line class="rod" x1="{{ cyl.x1 }}" y1="{{ cyl.y1 }}" x2="{{ cyl.x2 }}" y2="{{ cyl.y2 }}" stroke="#8E877C" stroke-width="{{ cyl.rod_w }}"/>
+<line class="barrel-o" x1="{{ cyl.x1 }}" y1="{{ cyl.y1 }}" x2="{{ cyl.bx }}" y2="{{ cyl.by }}" stroke="currentColor" stroke-width="{{ cyl.barrel_w }}"/>
+<line class="barrel-i" x1="{{ cyl.x1 }}" y1="{{ cyl.y1 }}" x2="{{ cyl.bx }}" y2="{{ cyl.by }}" stroke="#F0B323" stroke-width="{{ cyl.inner_w }}"/>
+<circle class="steel" fill="#D8D4CC" cx="{{ cyl.x1 }}" cy="{{ cyl.y1 }}" r="{{ cyl.pin_r }}"/>
+<circle class="steel" fill="#D8D4CC" cx="{{ cyl.x2 }}" cy="{{ cyl.y2 }}" r="{{ cyl.pin_r }}"/>
+</g>

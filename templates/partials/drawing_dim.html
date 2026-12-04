@@ -1,0 +1,12 @@
+{#- One dimension of a drawing (ISO 128: thin extension lines, a dimension line
+    with filled arrowheads, the value). Expects `dim: services::drawing::Dim`,
+    `dim_class` (extra CSS class with a leading space, or "") and `arrow`
+    (id of the arrowhead marker). -#}
+<g class="dim{{ dim_class }}" aria-hidden="true">
+<path class="ext" d="{{ dim.ext }}"/>
+<path class="dimline" d="{{ dim.line }}" marker-start="url(#{{ arrow }})" marker-end="url(#{{ arrow }})"/>
+{%- if let Some(bg) = dim.bg %}
+<rect class="label-bg" x="{{ bg.x }}" y="{{ bg.y }}" width="{{ bg.w }}" height="{{ bg.h }}"/>
+{%- endif %}
+<text class="dimt" transform="{{ dim.text_transform }}" text-anchor="middle"{% if dim.bg.is_some() %} dominant-baseline="central"{% endif %}>{{ dim.text }}</text>
+</g>

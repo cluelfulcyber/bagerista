@@ -4,6 +4,7 @@
 
 pub mod availability;
 pub mod bookings;
+pub mod drawing;
 pub mod maintenance;
 pub mod pricing;
 pub mod wizard;
