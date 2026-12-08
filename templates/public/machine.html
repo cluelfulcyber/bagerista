@@ -1,0 +1,249 @@
+{#- Machine page (design §6.7, §6.11, §6.14–6.17, mockup machine.html).
+    Built by routes::machines::build_page; the form works without JavaScript
+    („Изчисли цена“ reloads the page), calendar.js and calculator.js make it live. -#}
+{% extends "base.html" %}
+{% block body_class %}has-pricebar{% endblock %}
+{% block content %}
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Пътека">
+      <ol class="crumbs__list">
+        <li class="crumbs__item"><a href="/">Начало</a></li>
+        <li class="crumbs__item"><a href="/katalog">Каталог</a></li>
+        <li class="crumbs__item"><a href="/katalog?kategoria={{ machine.category_slug }}">{{ machine.category_name }}</a></li>
+        <li class="crumbs__item"><span aria-current="page">{{ machine.name }}</span></li>
+      </ol>
+    </nav>
+
+    <header class="mhead">
+      <div>
+        <p class="mhead__cat">{{ machine.illustration.class_label() }}</p>
+        <h1>{{ machine.name }}</h1>
+        <div class="mhead__badges">
+          {% include "partials/availability_badge.html" %}
+          {%- if let Some(g) = gauge %}
+          <div class="gauge">
+            <span class="gauge__ring" style="--p:{{ g.p }}" aria-hidden="true"></span>
+            <p class="gauge__text"><b>{{ g.since }}</b>{{ g.next }}</p>
+          </div>
+          {%- endif %}
+        </div>
+      </div>
+      <dl class="tblock" aria-label="Цени, без ДДС">
+        <div class="tblock__cell tblock__cell--wide"><dt class="tblock__k">На ден, <span data-vat-label>без ДДС</span></dt><dd class="tblock__v tblock__v--lg"><data value="{{ machine.price_per_day_cents }}" data-net>{{ crate::format::money(*machine.price_per_day_cents) }}</data></dd></div>
+        <div class="tblock__cell"><dt class="tblock__k">От 7 дни, на ден</dt><dd class="tblock__v tblock__v--lg"><data value="{{ machine.week_price_cents() }}" data-net>{{ crate::format::money(machine.week_price_cents()) }}</data></dd></div>
+        <div class="tblock__cell"><dt class="tblock__k">Събота и неделя</dt><dd class="tblock__v"><data value="{{ machine.weekend_price_cents() }}" data-net>{{ crate::format::money(machine.weekend_price_cents()) }}</data></dd></div>
+        <div class="tblock__cell"><dt class="tblock__k">С оператор, на ден</dt><dd class="tblock__v">+<data value="{{ machine.operator_price_per_day_cents }}" data-net>{{ crate::format::money(*machine.operator_price_per_day_cents) }}</data></dd></div>
+        <div class="tblock__cell"><dt class="tblock__k">Кат. №</dt><dd class="tblock__v num">{{ machine.catalog_no() }}</dd></div>
+      </dl>
+    </header>
+
+    <figure class="fig">
+      <div class="drawing">
+{% include "partials/drawing_side.html" %}
+      </div>
+      <figcaption class="fig__cap"><span class="fig__no">Фиг. 1.</span> {{ machine.name }}, страничен изглед. Размерите са в милиметри. Пунктираното рамо е най-ниското положение при копаене, до него стои човек с ръст 1,80&nbsp;м.</figcaption>
+    </figure>
+    <div class="mfig__actions">
+      <a class="btn btn--lg" href="#nalichnost">Избери дни и виж цената</a>
+      <a class="btn btn--lg btn--ghost" href="tel:+35932641280">Обади се: 032 64 12 80</a>
+    </div>
+  </div>
+
+  <nav class="subnav mpage__subnav" aria-label="На тази страница">
+    <ul class="subnav__list wrap">
+      <li><a class="subnav__link" href="#tabela">Табела</a></li>
+      <li><a class="subnav__link" href="#dostap">Достъп до обекта</a></li>
+      <li><a class="subnav__link" href="#nalichnost">Свободни дни и цена</a></li>
+      <li><a class="subnav__link" href="#prikachni">Приставки</a></li>
+      <li><a class="subnav__link" href="#za-kakvo">За какво става</a></li>
+      <li><a class="subnav__link" href="#podobni">Подобни машини</a></li>
+    </ul>
+  </nav>
+
+  <section class="section" id="tabela" aria-labelledby="specs-title">
+    <div class="wrap specs">
+      <div>
+        <h2 class="visually-hidden" id="specs-title">Технически данни</h2>
+        {% include "partials/spec_plate.html" %}
+      </div>
+
+      <div class="prose">
+        {%- for p in machine.paragraphs() %}
+        <p{% if loop.first %} class="dropcap"{% endif %}>{{ p }}</p>
+        {%- endfor %}
+      </div>
+
+      <div class="access" id="dostap">
+        <h3>Минава през порта от {{ gate }}</h3>
+        <div class="drawing access__fig">
+{% include "partials/drawing_front.html" %}
+        </div>
+        <p class="small">Машината е широка {{ crate::format::meters(*machine.width_mm) }}.
+          {%- if narrower.is_empty() %} Това е най-тясната машина в парка ни.
+          {%- else %} Ако входът ви е по-тесен, вижте
+            {%- for m in narrower %}{% if !loop.first %} или{% endif %} <a href="/mashini/{{ m.slug }}">{{ m.name }}</a> ({{ crate::format::meters(*m.width_mm) }}){% endfor %}.
+          {%- endif %}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--rule" id="nalichnost" aria-labelledby="book-title">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="book-title">Свободни дни и цена</h2>
+        <p class="section-head__text">Изберете първия и последния ден в календара. Защрихованите дни са заети. Цената се смята веднага, а окончателната оферта идва с потвърждението.</p>
+      </div>
+
+      <div class="split">
+        <form id="quote" class="split__main" action="/mashini/{{ machine.slug }}#nalichnost" method="get" data-quote-form data-quote-url="/api/mashini/{{ machine.slug }}/cena" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}">
+          {%- if !errors.is_empty() %}
+          {% include "partials/form_errors.html" %}
+          {%- endif %}
+          <div class="cal" data-calendar data-availability-url="/api/mashini/{{ machine.slug }}/zaetost">
+{% include "partials/calendar_month.html" %}
+          </div>
+          {%- if let Some(message) = clash %}
+          <p class="book__clash" role="alert" data-clash>{{ message }}</p>
+          {%- endif %}
+
+          <div class="book__fields">
+            <div class="form__row form__row--2">
+              <div class="field">
+                <label class="field__label" for="f-ot">Първи ден</label>
+                <input class="input" type="date" id="f-ot" name="ot" value="{{ form.start }}" min="{{ min_date }}"{% if has_error("ot") %} aria-invalid="true" aria-describedby="f-ot-err"{% endif %}>
+                {% let field = "ot" %}{% include "partials/field_error.html" %}
+              </div>
+              <div class="field">
+                <label class="field__label" for="f-do">Последен ден</label>
+                <input class="input" type="date" id="f-do" name="do" value="{{ form.end }}" min="{{ min_date }}"{% if has_error("do") %} aria-invalid="true" aria-describedby="f-do-err"{% endif %}>
+                {% let field = "do" %}{% include "partials/field_error.html" %}
+              </div>
+            </div>
+
+            <fieldset class="fieldset">
+              <legend class="fieldset__legend">Оператор</legend>
+              <label class="check check--icon">
+                <input class="check__input" type="checkbox" name="operator" value="1"{% if form.operator %} checked{% endif %}>
+                <img class="check__icon" src="/static/img/icons/operator.svg" alt="">
+                <span class="check__text">С оператор<span class="check__sub">Правоспособен машинист с опит, до 8 часа на ден</span></span>
+                <span class="check__price">+<data value="{{ machine.operator_price_per_day_cents }}" data-net>{{ crate::format::money(*machine.operator_price_per_day_cents) }}</data> на ден</span>
+              </label>
+            </fieldset>
+
+            <fieldset class="fieldset" id="prikachni">
+              <legend class="fieldset__legend">Приставки, които пасват на тази машина</legend>
+              {%- if attachments.is_empty() %}
+              <p class="small">За тази машина няма допълнителни приставки, работи със стандартната кофа {{ crate::format::number(*machine.bucket_l) }}&nbsp;л.</p>
+              {%- else %}
+              <div id="f-prikachni" tabindex="-1">
+                {%- for a in attachments %}
+                <label class="check check--icon"><input class="check__input" type="checkbox" name="prikachni" value="{{ a.id }}"{% if form.has_attachment(a.id) %} checked{% endif %}><img class="check__icon" src="/static/img/icons/{{ a.icon() }}.svg" alt=""><span class="check__text">{{ a.name }}<span class="check__sub">{{ a.description }}</span></span><span class="check__price">+<data value="{{ a.price_per_day_cents }}" data-net>{{ crate::format::money(*a.price_per_day_cents) }}</data> на ден</span></label>
+                {%- endfor %}
+              </div>
+              {%- endif %}
+              {% let field = "prikachni" %}{% include "partials/field_error.html" %}
+            </fieldset>
+
+            <div class="form__row form__row--2">
+              <div class="field">
+                <label class="field__label" for="f-km">Разстояние до обекта, км</label>
+                <input class="input input--num" type="number" id="f-km" name="km" value="{{ form.km }}" min="0" max="150" inputmode="numeric" aria-describedby="km-hint{% if has_error("km") %} f-km-err{% endif %}"{% if has_error("km") %} aria-invalid="true"{% endif %}>
+                <p class="field__hint" id="km-hint">От склада в Пловдив, в едната посока. 0, ако вземате машината сами. До 150&nbsp;км.</p>
+                {% let field = "km" %}{% include "partials/field_error.html" %}
+              </div>
+              <div class="field">
+                <label class="field__label" for="f-adres">Адрес на обекта</label>
+                <input class="input" type="text" id="f-adres" name="adres" autocomplete="street-address" value="{{ form.address }}" aria-describedby="adres-hint{% if has_error("adres") %} f-adres-err{% endif %}"{% if has_error("adres") %} aria-invalid="true"{% endif %}>
+                <p class="field__hint" id="adres-hint">Задължителен, ако доставяме.</p>
+                {% let field = "adres" %}{% include "partials/field_error.html" %}
+              </div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="f-belezhka">Бележка към заявката <span class="field__opt">(по избор)</span></label>
+              <textarea class="textarea book__note" id="f-belezhka" name="belezhka" rows="3"{% if has_error("belezhka") %} aria-invalid="true" aria-describedby="f-belezhka-err"{% endif %}>{{ form.note }}</textarea>
+              {% let field = "belezhka" %}{% include "partials/field_error.html" %}
+            </div>
+            <div><button class="btn btn--ghost" type="submit" data-quote-button>Изчисли цена</button></div>
+          </div>
+        </form>
+
+        <aside class="split__aside" aria-labelledby="slip-title">
+          <div class="slip{% if slip_error.is_some() %} slip--empty{% endif %}" aria-live="polite" data-slip>
+            <h3 class="slip__title" id="slip-title">Предварителна оферта</h3>
+            <p class="slip__period" data-q="period">{{ slip.period() }}</p>
+            {% include "partials/price_breakdown.html" %}
+            <p class="slip__hint" data-q="hint">{{ slip.hint() }}</p>
+            <p class="slip__problem" data-q="problem"{% if slip_error.is_none() && clash.is_none() %} hidden{% endif %}>
+              {%- if let Some(message) = slip_error %}{{ message }}{% else if let Some(message) = clash %}{{ message }}{% endif -%}
+            </p>
+            <div class="slip__actions">
+              <button class="btn btn--lg btn--block" type="submit" form="quote" formmethod="post" formaction="/mashini/{{ machine.slug }}/zayavka" data-q="submit" data-submit{% if layout.is_admin() %} data-locked{% endif %}{% if !can_submit() %} disabled{% endif %}>{{ submit_label() }}</button>
+            </div>
+            {%- if layout.is_admin() %}
+            <p class="slip__note">Влезли сте като администратор. Заявки изпращат само клиентите, от своя профил.</p>
+            {%- else if layout.is_client() %}
+            <p class="slip__note">Заявката не е договор. Потвърждаваме я по телефона до 2 работни часа и пращаме оферта за печат.</p>
+            {%- else %}
+            <p class="slip__note">Заявката не е договор. Потвърждаваме я по телефона до 2 работни часа и пращаме оферта за печат. Нужен е профил: <a href="{{ layout.login_href() }}">вход</a> или <a href="/registratsia">регистрация</a>.</p>
+            {%- endif %}
+            <details class="rules">
+              <summary class="rules__sum">Как се смята цената</summary>
+              <ul class="rules__list">
+                <li>Цената на ден се умножава по броя делнични дни. Съботите и неделите са на половин цена.</li>
+                <li>Приставките се плащат на ден заедно с машината.</li>
+                <li>Отстъпка върху машината и приставките: 10&nbsp;% от 7 дни, 15&nbsp;% от 14 дни, 20&nbsp;% от 30 дни.</li>
+                <li>Операторът се плаща за всеки ден, без отстъпка.</li>
+                <li>Транспорт: два курса (докарване и връщане), всеки 45,00&nbsp;€ + 1,60&nbsp;€ на км. За машини над 12&nbsp;000&nbsp;кг: 90,00&nbsp;€ + 2,40&nbsp;€ на км.</li>
+                <li>ДДС е 20&nbsp;%. Най-дълъг наем: 90 дни.</li>
+              </ul>
+            </details>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--rule" id="za-kakvo" aria-labelledby="fit-title">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="fit-title">За какво става</h2>
+        <p class="section-head__text">Типичната дълбочина на всяка работа срещу {{ crate::format::meters(*machine.dig_depth_mm) }} на тази машина. Жълтата черта е границата, до която стига.</p>
+      </div>
+      <ul class="fit" style="{{ fit.css }}">
+        {%- for row in fit.rows %}
+        <li class="fit__row{% if !row.fits %} fit__row--no{% endif %}" style="{{ row.css }}"><span class="fit__job">{{ row.job }}</span><span class="fit__depth">{{ row.depth }}</span><span class="fit__bar" aria-hidden="true"><span class="fit__fill"></span><span class="fit__limit"></span></span><span class="fit__verdict">
+          {%- if row.fits %}{{ row.verdict }}
+          {%- else if let Some(alt) = row.alternative %}Не стига. Вижте <a href="/mashini/{{ alt.slug }}">{{ alt.name }}</a>, копае до {{ crate::format::meters(*alt.dig_depth_mm) }}.
+          {%- else %}Не стига. Обадете ни се за по-голяма машина.
+          {%- endif %}</span></li>
+        {%- endfor %}
+      </ul>
+      <p class="fit__legend">Дълбочината е по каталога на производителя, със стандартното рамо и кофа {{ crate::format::number(*machine.bucket_l) }}&nbsp;л.</p>
+    </div>
+  </section>
+
+  {%- if !similar.is_empty() %}
+  <section class="section section--rule" id="podobni" aria-labelledby="similar-title">
+    <div class="wrap">
+      <div class="section-head"><h2 id="similar-title">Подобни машини</h2></div>
+      <div class="cards">
+        {%- for card in similar %}
+        {% include "partials/machine_card.html" %}
+        {%- endfor %}
+      </div>
+    </div>
+  </section>
+  {%- endif %}
+
+  <div class="pricebar" role="region" aria-label="Цена за избрания период">
+    <div class="pricebar__info{% if slip_error.is_some() %} pricebar__info--empty{% endif %}" data-pricebar>
+      <span class="pricebar__label" data-q="period">{{ slip.period() }}</span><span class="pricebar__total" data-q="total">{{ crate::format::money(*slip.b.total_cents) }}</span>
+    </div>
+    <a class="btn" href="#slip-title">Към заявката</a>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/calendar.js" defer></script>
+<script src="/static/js/calculator.js" defer></script>
+{% endblock %}

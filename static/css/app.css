@@ -1237,3 +1237,29 @@ button { cursor: pointer; }
   .sitemap__dim { font-size: 15px; }
   .sitemap__name { font-size: 36px; }
 }
+
+/* === machine === */
+/* Machine page (public/machine.html): the page layout the mockup kept in its
+   own <style>, plus the states the live calculator switches. */
+.mhead { display: grid; gap: var(--s-5) var(--col-gap); padding-bottom: var(--s-5); }
+.mhead__badges { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); align-items: center; margin-top: var(--s-4); }
+.mhead__cat { font-family: var(--ff-display); font-weight: 700; font-size: var(--fs-30); line-height: 1; color: var(--text-muted); margin-bottom: var(--s-1); }
+.mfig__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-4); }
+.mpage__subnav { margin-top: var(--s-7); }
+.specs { display: grid; gap: var(--s-7) var(--col-gap); }
+@media (min-width: 60em) {
+  .mhead { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+  .specs { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); align-items: start; }
+}
+.book__fields { display: grid; gap: var(--s-5); margin-top: var(--s-5); }
+.book__clash { margin-top: var(--s-3); padding: var(--s-2) var(--s-3); border-left: 4px solid var(--c-rust); color: var(--c-rust); font-weight: 600; background: var(--c-field); }
+.split__main > .form-errors { margin-bottom: var(--s-5); }
+/* The front view is the midi drawing stretched to the real width and height;
+   its outlines keep their width. */
+.drawing .front-machine path, .drawing .front-machine rect, .drawing .front-machine line { vector-effect: non-scaling-stroke; }
+/* No valid period yet: the slip shows only why, the lines stay in the HTML
+   (hidden) so calculator.js can fill them in. */
+.slip__problem { margin: var(--s-3) 0 0; color: var(--c-rust); font-weight: 600; }
+.slip--empty .slip__period, .slip--empty .slip__lines, .slip--empty .slip__grand, .slip--empty .slip__hint { display: none; }
+.slip--busy .slip__lines, .slip--busy .slip__grand { opacity: 0.55; }
+.pricebar__info--empty { visibility: hidden; }
